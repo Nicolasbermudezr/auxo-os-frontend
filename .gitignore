@@ -1,0 +1,23 @@
+# Secretos y entornos locales — nunca versionar
+.env
+.env.*
+*.pem
+*.key
+
+# Node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python (generador del sistema de diseño)
+__pycache__/
+
+# SO / editores
+.DS_Store
+.idea/
+.vscode/
+
+# Salida del generador del sistema de diseño (se publica como artefacto)
+design/auxo/out/

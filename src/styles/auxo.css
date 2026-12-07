@@ -1,0 +1,326 @@
+/* AUXO — tokens de diseño (generado por design/auxo/generate.py; no editar a mano).
+ * Uso: tema oscuro (identidad) con `.auxo-dark` o `[data-auxo-theme="dark"]`; claro con `.auxo-light`.
+ * Sin tema explícito rige el claro (Product por defecto). Fuentes PROPUESTAS: cárgalas con next/font
+ * (Sora, Manrope, JetBrains Mono) o reemplázalas por las oficiales cuando existan.
+ * Proveniencia de cada valor: docs/07-sistema-diseno.md y el JSON de marca.
+ */
+
+/* Primitivos (no usar directamente en componentes) */
+:root {
+  --auxo-violet-950: #1D142A;
+  --auxo-violet-900: #261B37;
+  --auxo-violet-850: #2E2242;
+  --auxo-violet-800: #351D5C;
+  --auxo-violet-600: #6E5F8C;
+  --auxo-violet-500: #5B3E92;
+  --auxo-graphite-900: #2B2536;
+  --auxo-teal-300: #79E1DB;
+  --auxo-blue-400: #6A9EED;
+  --auxo-pink-300: #F79FFF;
+  --auxo-orange-400: #F39526;
+  --auxo-white: #FFFFFF;
+  --auxo-mist-50: #F6F5F9;
+  --auxo-mist-100: #EEEDF3;
+  --auxo-mist-200: #E1E0E9;
+  --auxo-mist-300: #C8C6D8;
+  --auxo-mist-400: #ADABBA;
+  --auxo-mist-500: #86839A;
+  --auxo-mist-700: #575370;
+}
+
+/* Escalas */
+:root {
+  --auxo-space-1: 4px;
+  --auxo-space-2: 8px;
+  --auxo-space-3: 12px;
+  --auxo-space-4: 16px;
+  --auxo-space-5: 24px;
+  --auxo-space-6: 32px;
+  --auxo-space-7: 48px;
+  --auxo-space-8: 64px;
+  --auxo-space-9: 96px;
+  --auxo-space-10: 160px;
+  --auxo-radius-xs: 4px;
+  --auxo-radius-sm: 8px;
+  --auxo-radius-md: 14px;
+  --auxo-radius-lg: 24px;
+  --auxo-radius-pill: 999px;
+  --auxo-border-hairline: 1px;
+  --auxo-border-control: 1.5px;
+  --auxo-container-max: 1280px;
+  --auxo-container-wide: 1440px;
+  --auxo-measure: 65ch;
+  --auxo-sidebar-width: 264px;
+  --auxo-bp-sm: 640px;
+  --auxo-bp-md: 900px;
+  --auxo-bp-lg: 1200px;
+  --auxo-bp-xl: 1536px;
+  --auxo-font-display: Sora, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --auxo-font-sans: Manrope, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --auxo-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --auxo-duration-instant: 90ms;
+  --auxo-duration-fast: 160ms;
+  --auxo-duration-base: 240ms;
+  --auxo-duration-slow: 420ms;
+  --auxo-duration-ambient: 12s;
+  --auxo-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --auxo-ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --auxo-ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+
+/* Tipografía fluida */
+:root {
+  --auxo-text-display: clamp(3rem, 1.6rem + 6vw, 6rem);
+  --auxo-leading-display: 0.95;
+  --auxo-weight-display: 200;
+  --auxo-tracking-display: -0.03em;
+  --auxo-text-heading-xl: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
+  --auxo-leading-heading-xl: 1.0;
+  --auxo-weight-heading-xl: 300;
+  --auxo-tracking-heading-xl: -0.02em;
+  --auxo-text-heading-l: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  --auxo-leading-heading-l: 1.08;
+  --auxo-weight-heading-l: 300;
+  --auxo-tracking-heading-l: -0.015em;
+  --auxo-text-heading-m: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  --auxo-leading-heading-m: 1.15;
+  --auxo-weight-heading-m: 300;
+  --auxo-tracking-heading-m: -0.01em;
+  --auxo-text-heading-s: 1.25rem;
+  --auxo-leading-heading-s: 1.3;
+  --auxo-weight-heading-s: 400;
+  --auxo-tracking-heading-s: 0;
+  --auxo-text-body-lg: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);
+  --auxo-leading-body-lg: 1.6;
+  --auxo-weight-body-lg: 400;
+  --auxo-tracking-body-lg: 0;
+  --auxo-text-body: 0.9375rem;
+  --auxo-leading-body: 1.6;
+  --auxo-weight-body: 400;
+  --auxo-tracking-body: 0;
+  --auxo-text-caption: 0.8125rem;
+  --auxo-leading-caption: 1.45;
+  --auxo-weight-caption: 400;
+  --auxo-tracking-caption: 0.01em;
+  --auxo-text-nav: 0.75rem;
+  --auxo-leading-nav: 1.3;
+  --auxo-weight-nav: 500;
+  --auxo-tracking-nav: 0.14em;
+  --auxo-text-button: 0.875rem;
+  --auxo-leading-button: 1.2;
+  --auxo-weight-button: 500;
+  --auxo-tracking-button: 0.02em;
+  --auxo-text-data-label: 0.6875rem;
+  --auxo-leading-data-label: 1.3;
+  --auxo-weight-data-label: 500;
+  --auxo-tracking-data-label: 0.08em;
+  --auxo-text-data-value: 0.875rem;
+  --auxo-leading-data-value: 1.4;
+  --auxo-weight-data-value: 400;
+  --auxo-tracking-data-value: 0;
+}
+
+/* Semánticos — claro (por defecto) */
+:root, .auxo-light, [data-auxo-theme="light"] {
+  --auxo-bg: var(--auxo-white);
+  --auxo-surface-1: var(--auxo-mist-50);
+  --auxo-surface-2: var(--auxo-mist-100);
+  --auxo-surface-accent: var(--auxo-violet-800);
+  --auxo-ink: var(--auxo-violet-950);
+  --auxo-ink-muted: var(--auxo-mist-700);
+  --auxo-ink-subtle: var(--auxo-mist-700);
+  --auxo-accent: var(--auxo-violet-800);
+  --auxo-accent-fill: var(--auxo-violet-800);
+  --auxo-on-accent: var(--auxo-white);
+  --auxo-highlight: var(--auxo-pink-300);
+  --auxo-ambient-cyan: var(--auxo-teal-300);
+  --auxo-line: #1D142A1F;
+  --auxo-line-strong: var(--auxo-mist-500);
+  --auxo-focus-ring: var(--auxo-violet-800);
+  --auxo-status-success: #17734C;
+  --auxo-status-success-soft: #E8F6EF;
+  --auxo-status-warning: #8F5400;
+  --auxo-status-warning-soft: #FDF3E1;
+  --auxo-status-danger: #C62F3A;
+  --auxo-status-danger-soft: #FDECEE;
+  --auxo-status-info: #2459B0;
+  --auxo-status-info-soft: #EAF1FC;
+  --auxo-glow-electric: 0 0 64px 8px #351D5C40;
+  --auxo-glow-cyan: 0 0 40px 0 #79E1DB40;
+  --auxo-elevation-1: 0 1px 2px 0 #1D142A14, 0 12px 32px -16px #1D142A40;
+}
+
+/* Semánticos — oscuro (identidad AUXO) */
+.auxo-dark, [data-auxo-theme="dark"] {
+  --auxo-bg: var(--auxo-violet-950);
+  --auxo-surface-1: var(--auxo-violet-900);
+  --auxo-surface-2: var(--auxo-violet-850);
+  --auxo-surface-accent: var(--auxo-violet-800);
+  --auxo-ink: var(--auxo-white);
+  --auxo-ink-muted: var(--auxo-mist-300);
+  --auxo-ink-subtle: var(--auxo-mist-400);
+  --auxo-accent: var(--auxo-teal-300);
+  --auxo-accent-fill: var(--auxo-violet-500);
+  --auxo-on-accent: var(--auxo-white);
+  --auxo-highlight: var(--auxo-pink-300);
+  --auxo-ambient-cyan: var(--auxo-teal-300);
+  --auxo-line: #FFFFFF1F;
+  --auxo-line-strong: var(--auxo-violet-600);
+  --auxo-focus-ring: var(--auxo-teal-300);
+  --auxo-status-success: #4ADE9B;
+  --auxo-status-success-soft: #173A30;
+  --auxo-status-warning: #F5B544;
+  --auxo-status-warning-soft: #3D2F17;
+  --auxo-status-danger: #FF6B6B;
+  --auxo-status-danger-soft: #3F1C26;
+  --auxo-status-info: var(--auxo-blue-400);
+  --auxo-status-info-soft: #16304A;
+  --auxo-glow-electric: 0 0 64px 8px #5B3E9273;
+  --auxo-glow-cyan: 0 0 40px 0 #79E1DB66;
+  --auxo-elevation-1: 0 1px 0 0 #FFFFFF0F, 0 12px 32px -16px #00000099;
+  color-scheme: dark;
+}
+
+/* Tailwind CSS v4: utilidades bg-auxo-*, text-auxo-*, font-auxo-*, rounded-auxo-*, shadow-auxo-* */
+@theme inline {
+  --color-auxo-bg: var(--auxo-bg);
+  --color-auxo-surface-1: var(--auxo-surface-1);
+  --color-auxo-surface-2: var(--auxo-surface-2);
+  --color-auxo-surface-accent: var(--auxo-surface-accent);
+  --color-auxo-ink: var(--auxo-ink);
+  --color-auxo-ink-muted: var(--auxo-ink-muted);
+  --color-auxo-ink-subtle: var(--auxo-ink-subtle);
+  --color-auxo-accent: var(--auxo-accent);
+  --color-auxo-accent-fill: var(--auxo-accent-fill);
+  --color-auxo-on-accent: var(--auxo-on-accent);
+  --color-auxo-highlight: var(--auxo-highlight);
+  --color-auxo-ambient-cyan: var(--auxo-ambient-cyan);
+  --color-auxo-line: var(--auxo-line);
+  --color-auxo-line-strong: var(--auxo-line-strong);
+  --color-auxo-focus-ring: var(--auxo-focus-ring);
+  --color-auxo-status-success: var(--auxo-status-success);
+  --color-auxo-status-success-soft: var(--auxo-status-success-soft);
+  --color-auxo-status-warning: var(--auxo-status-warning);
+  --color-auxo-status-warning-soft: var(--auxo-status-warning-soft);
+  --color-auxo-status-danger: var(--auxo-status-danger);
+  --color-auxo-status-danger-soft: var(--auxo-status-danger-soft);
+  --color-auxo-status-info: var(--auxo-status-info);
+  --color-auxo-status-info-soft: var(--auxo-status-info-soft);
+  --font-auxo-display: var(--auxo-font-display);
+  --font-auxo-sans: var(--auxo-font-sans);
+  --font-auxo-mono: var(--auxo-font-mono);
+  --radius-auxo-xs: var(--auxo-radius-xs);
+  --radius-auxo-sm: var(--auxo-radius-sm);
+  --radius-auxo-md: var(--auxo-radius-md);
+  --radius-auxo-lg: var(--auxo-radius-lg);
+  --radius-auxo-pill: var(--auxo-radius-pill);
+  --shadow-auxo-glow-electric: var(--auxo-glow-electric);
+  --shadow-auxo-glow-cyan: var(--auxo-glow-cyan);
+  --shadow-auxo-elevation-1: var(--auxo-elevation-1);
+}
+
+/* Estilos de texto */
+.auxo-display {
+  font-family: var(--auxo-font-display);
+  font-size: var(--auxo-text-display);
+  line-height: var(--auxo-leading-display);
+  font-weight: var(--auxo-weight-display);
+  letter-spacing: var(--auxo-tracking-display);
+}
+.auxo-heading-xl {
+  font-family: var(--auxo-font-display);
+  font-size: var(--auxo-text-heading-xl);
+  line-height: var(--auxo-leading-heading-xl);
+  font-weight: var(--auxo-weight-heading-xl);
+  letter-spacing: var(--auxo-tracking-heading-xl);
+}
+.auxo-heading-l {
+  font-family: var(--auxo-font-display);
+  font-size: var(--auxo-text-heading-l);
+  line-height: var(--auxo-leading-heading-l);
+  font-weight: var(--auxo-weight-heading-l);
+  letter-spacing: var(--auxo-tracking-heading-l);
+}
+.auxo-heading-m {
+  font-family: var(--auxo-font-display);
+  font-size: var(--auxo-text-heading-m);
+  line-height: var(--auxo-leading-heading-m);
+  font-weight: var(--auxo-weight-heading-m);
+  letter-spacing: var(--auxo-tracking-heading-m);
+}
+.auxo-heading-s {
+  font-family: var(--auxo-font-display);
+  font-size: var(--auxo-text-heading-s);
+  line-height: var(--auxo-leading-heading-s);
+  font-weight: var(--auxo-weight-heading-s);
+  letter-spacing: var(--auxo-tracking-heading-s);
+}
+.auxo-body-lg {
+  font-family: var(--auxo-font-sans);
+  font-size: var(--auxo-text-body-lg);
+  line-height: var(--auxo-leading-body-lg);
+  font-weight: var(--auxo-weight-body-lg);
+  letter-spacing: var(--auxo-tracking-body-lg);
+}
+.auxo-body {
+  font-family: var(--auxo-font-sans);
+  font-size: var(--auxo-text-body);
+  line-height: var(--auxo-leading-body);
+  font-weight: var(--auxo-weight-body);
+  letter-spacing: var(--auxo-tracking-body);
+}
+.auxo-caption {
+  font-family: var(--auxo-font-sans);
+  font-size: var(--auxo-text-caption);
+  line-height: var(--auxo-leading-caption);
+  font-weight: var(--auxo-weight-caption);
+  letter-spacing: var(--auxo-tracking-caption);
+}
+.auxo-nav {
+  font-family: var(--auxo-font-sans);
+  font-size: var(--auxo-text-nav);
+  line-height: var(--auxo-leading-nav);
+  font-weight: var(--auxo-weight-nav);
+  letter-spacing: var(--auxo-tracking-nav);
+  text-transform: uppercase;
+}
+.auxo-button {
+  font-family: var(--auxo-font-sans);
+  font-size: var(--auxo-text-button);
+  line-height: var(--auxo-leading-button);
+  font-weight: var(--auxo-weight-button);
+  letter-spacing: var(--auxo-tracking-button);
+}
+.auxo-data-label {
+  font-family: var(--auxo-font-mono);
+  font-size: var(--auxo-text-data-label);
+  line-height: var(--auxo-leading-data-label);
+  font-weight: var(--auxo-weight-data-label);
+  letter-spacing: var(--auxo-tracking-data-label);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.auxo-data-value {
+  font-family: var(--auxo-font-mono);
+  font-size: var(--auxo-text-data-value);
+  line-height: var(--auxo-leading-data-value);
+  font-weight: var(--auxo-weight-data-value);
+  letter-spacing: var(--auxo-tracking-data-value);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Foco accesible común */
+.auxo-focus:focus-visible,
+.auxo-dark :focus-visible,
+.auxo-light :focus-visible {
+  outline: 2px solid var(--auxo-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auxo-dark *, .auxo-light * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

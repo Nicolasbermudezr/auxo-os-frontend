@@ -1,0 +1,176 @@
+@import "tailwindcss";
+/* Sistema de diseño AUXO (tokens con prefijo auxo-; ver docs/07-sistema-diseno.md). */
+@import "../styles/auxo.css";
+
+/*
+ * Puente hacia el sistema AUXO (tema Product, claro). Las pantallas usan las escalas `brand-*` y `slate-*`
+ * de Tailwind; aquí se redefinen con la paleta AUXO para que toda la app adopte la identidad sin hex sueltos
+ * en los componentes:
+ * - brand-* → morado AUXO del manual (#351D5C = 600, el color del logotipo y de la acción principal).
+ * - slate-* → grises lavanda del manual (#E1E0E9, #C8C6D8, #ADABBA, #575370, grafito #2B2536).
+ *   Desde 500 cumplen 4,5:1 sobre blanco (texto secundario).
+ * Los tonos intermedios que no están en el manual se derivan de él (PROPUESTO, ver docs/07).
+ */
+@theme {
+  --color-brand-50: #f3f0f8;
+  --color-brand-100: #e6e0f0;
+  --color-brand-200: #cdc1e1;
+  --color-brand-300: #a895c8;
+  --color-brand-400: #7d63a8;
+  --color-brand-500: var(--auxo-violet-500);
+  --color-brand-600: var(--auxo-violet-800);
+  --color-brand-700: #2a1749;
+  --color-brand-800: #21123a;
+  --color-brand-900: var(--auxo-violet-950);
+
+  --color-slate-50: var(--auxo-mist-50);
+  --color-slate-100: var(--auxo-mist-100);
+  --color-slate-200: var(--auxo-mist-200);
+  --color-slate-300: var(--auxo-mist-300);
+  --color-slate-400: var(--auxo-mist-400);
+  /* 4,9:1 sobre el fondo de la app (slate-100) y 5,6:1 sobre blanco. */
+  --color-slate-500: #67637d;
+  --color-slate-600: var(--auxo-mist-700);
+  --color-slate-700: #403c55;
+  --color-slate-800: var(--auxo-graphite-900);
+  --color-slate-900: var(--auxo-violet-950);
+
+  --font-sans: var(--auxo-font-sans);
+  --font-mono: var(--auxo-font-mono);
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  /* Fondo lavanda (manual) para que paneles y tarjetas blancas se distingan del área principal. */
+  @apply bg-slate-100 text-slate-900 antialiased;
+}
+
+/* Foco visible en toda la app (docs/07 · Accesibilidad): 2px con el color de foco AUXO. */
+:focus-visible {
+  outline: 2px solid var(--auxo-focus-ring);
+  outline-offset: 2px;
+}
+
+/*
+ * Editor de documentación (TipTap/ProseMirror). El editor se crea con injectCSS: false (la CSP no permite
+ * <style> en línea), así que aquí van tanto los estilos base de ProseMirror como la tipografía de las páginas.
+ */
+.ProseMirror {
+  position: relative;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0;
+}
+.ProseMirror:focus {
+  outline: none;
+}
+.ProseMirror [contenteditable="false"] {
+  white-space: normal;
+}
+.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+.ProseMirror-separator {
+  display: inline !important;
+  border: none !important;
+  margin: 0 !important;
+}
+.ProseMirror-gapcursor {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+}
+.ProseMirror-gapcursor::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: -2px;
+  width: 20px;
+  border-top: 1px solid black;
+}
+.ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
+
+.auxo-doc {
+  @apply min-h-[40vh] text-[15px] leading-7 text-slate-800;
+}
+.auxo-doc-compact {
+  @apply min-h-0 text-sm leading-6;
+}
+.auxo-doc > * + * {
+  @apply mt-3;
+}
+.auxo-doc h1 {
+  @apply mt-8 text-3xl font-light tracking-tight text-auxo-ink;
+}
+.auxo-doc h2 {
+  @apply mt-7 text-xl font-semibold text-auxo-ink;
+}
+.auxo-doc h3 {
+  @apply mt-5 text-base font-semibold text-auxo-ink;
+}
+.auxo-doc a {
+  @apply cursor-pointer text-auxo-accent underline underline-offset-2;
+}
+.auxo-doc ul:not([data-type="taskList"]) {
+  @apply list-disc pl-6;
+}
+.auxo-doc ol {
+  @apply list-decimal pl-6;
+}
+.auxo-doc li > p {
+  @apply my-0.5;
+}
+.auxo-doc ul[data-type="taskList"] {
+  @apply list-none pl-1;
+}
+.auxo-doc ul[data-type="taskList"] li {
+  @apply flex items-start gap-2;
+}
+.auxo-doc ul[data-type="taskList"] li > label {
+  @apply mt-1 shrink-0 select-none;
+}
+.auxo-doc ul[data-type="taskList"] li > div {
+  @apply min-w-0 flex-1;
+}
+.auxo-doc ul[data-type="taskList"] li[data-checked="true"] > div {
+  @apply text-slate-500 line-through;
+}
+.auxo-doc input[type="checkbox"] {
+  @apply size-4 cursor-pointer accent-brand-600;
+}
+.auxo-doc blockquote {
+  @apply border-l-4 border-brand-200 pl-4 text-slate-700 italic;
+}
+.auxo-doc code {
+  @apply rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.85em];
+}
+.auxo-doc pre {
+  @apply overflow-x-auto rounded-auxo-sm bg-slate-900 p-4 font-mono text-sm leading-6 text-slate-50;
+}
+.auxo-doc pre code {
+  @apply bg-transparent p-0 text-inherit;
+}
+.auxo-doc hr {
+  @apply my-6 border-slate-200;
+}
+.auxo-doc p.is-editor-empty:first-child::before,
+.auxo-doc .is-empty::before {
+  content: attr(data-placeholder);
+  @apply pointer-events-none float-left h-0 text-slate-400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

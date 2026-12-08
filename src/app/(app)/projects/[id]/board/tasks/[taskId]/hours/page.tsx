@@ -85,13 +85,13 @@ export default async function TaskHoursPage({
       </dl>
 
       {board.can_edit && (
-        <section className="space-y-3 rounded-auxo-md border border-slate-200 bg-white p-4">
+        <section className="space-y-3 auxo-glass p-4">
           <h2 className="font-semibold">Registrar mis horas</h2>
           <TimeLogForm projectId={projectId.data} taskId={task.id} today={today} />
         </section>
       )}
 
-      <section className="rounded-auxo-md border border-slate-200 bg-white">
+      <section className="auxo-glass">
         <h2 className="border-b border-slate-100 p-4 font-semibold">Registros ({logs.length})</h2>
         {logs.length === 0 ? (
           <p className="p-4 text-sm text-slate-500">Aún no hay horas registradas.</p>
@@ -148,7 +148,7 @@ export default async function TaskHoursPage({
 
 function Stat({ label, value, danger = false, hint }: { label: string; value: string; danger?: boolean; hint?: string | undefined }) {
   return (
-    <div className="rounded-auxo-md border border-slate-200 bg-white p-4">
+    <div className="auxo-glass p-4">
       <dt className="text-xs text-slate-500">{label}</dt>
       <dd className={cn("mt-1 text-xl font-semibold tabular-nums", danger ? "text-auxo-status-danger" : "text-auxo-ink")}>{value}</dd>
       {hint && <dd className="mt-1 text-xs text-slate-600">{hint}</dd>}

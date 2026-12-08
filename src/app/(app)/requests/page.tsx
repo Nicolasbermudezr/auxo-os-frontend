@@ -75,7 +75,7 @@ export default async function RequestsPage({
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-auxo-md border border-slate-200 bg-white">
+      <div className="auxo-glass overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>

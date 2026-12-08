@@ -15,6 +15,7 @@ import {
   Menu,
   MessagesSquare,
   Receipt,
+  Store,
   TrendingUp,
   Users,
   Wallet,
@@ -43,6 +44,7 @@ const ICONS = {
   chat: MessagesSquare,
   docs: BookOpen,
   margins: TrendingUp,
+  vendors: Store,
   operation: LayoutGrid,
   finance: Wallet,
 } satisfies Record<string, LucideIcon>;

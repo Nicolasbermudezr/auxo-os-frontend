@@ -15,6 +15,7 @@ import { type TeamMember, type TeamOverview, type User } from "@/lib/server/type
 import { loadPercent, operationalStatus } from "@/lib/team-status";
 import { cn } from "@/lib/utils";
 
+import { IdleMembersAlert } from "./idle-alert";
 import { InviteForm } from "./user-forms";
 
 /** Administración: todos los empleados con carga, horas off, por reponer y estado. Solo C-level (CEO y CTO). */
@@ -59,6 +60,7 @@ export default async function AdministrationPage({ searchParams }: { searchParam
         }
       />
       <Notice error={params.error} ok={params.ok} />
+      <IdleMembersAlert idle={team.idle_members} hrefFor={(id) => `/admin/users/${id}`} />
 
       <section aria-label="Resumen" className="grid gap-3 sm:grid-cols-3">
         <Stat label="Empleados activos" value={people.filter((u) => u.status === "ACTIVE").length} sub={`Capacidad: ${formatHours(capacity)} por persona este mes`} />

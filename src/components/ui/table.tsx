@@ -7,14 +7,14 @@ import { cn } from "@/lib/utils";
 
 export function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto rounded-auxo-md border border-slate-200 bg-white">
+    <div data-slot="table-container" className="auxo-glass relative w-full overflow-x-auto">
       <table data-slot="table" className={cn("w-full caption-bottom text-left text-sm", className)} {...props} />
     </div>
   );
 }
 
 export function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return <thead data-slot="table-header" className={cn("bg-slate-50 [&_tr]:border-b", className)} {...props} />;
+  return <thead data-slot="table-header" className={cn("bg-white/50 [&_tr]:border-b", className)} {...props} />;
 }
 
 export function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
@@ -25,7 +25,7 @@ export function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
       data-slot="table-row"
-      className={cn("border-b border-slate-200/70 transition-colors hover:bg-slate-50/70", className)}
+      className={cn("border-b border-slate-200/60 transition-colors hover:bg-white/60", className)}
       {...props}
     />
   );

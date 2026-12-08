@@ -139,7 +139,7 @@ export function ChatShell({
 
   return (
     <ChatContext.Provider value={value}>
-      <div className="flex h-[calc(100vh-6.5rem)] min-h-[32rem] overflow-hidden rounded-auxo-md border border-slate-200 bg-white">
+      <div className="flex h-[calc(100vh-6.5rem)] min-h-[32rem] overflow-hidden auxo-glass">
         <Sidebar sidebar={sidebar} openId={openId} pathname={pathname} />
         <section className={cn("min-w-0 flex-1", !openId && pathname === "/chat" && "max-md:hidden")}>{children}</section>
       </div>

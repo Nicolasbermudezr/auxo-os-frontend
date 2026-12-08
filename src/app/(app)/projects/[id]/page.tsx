@@ -20,12 +20,15 @@ import {
   type Feature,
   type ProjectDetail,
   type ProjectTeam,
+  type TeamMargins,
+  type TeamOverview,
+  type TeamRoleOption,
   type User,
 } from "@/lib/server/types";
 import { FEATURE_STATUS_TONES, PRIORITY_TONES } from "@/lib/tones";
 
 import { AllocationsTable, formatTotals } from "../../admin/users/allocations-table";
-import { AllocationForm } from "../../admin/users/team-forms";
+import { AllocationForm, type AssignablePerson } from "../../admin/users/team-forms";
 import { ProjectHeader } from "./project-header";
 import { FeatureForm, ProjectSettingsForm } from "./project-forms";
 
@@ -54,15 +57,28 @@ export default async function ProjectPage({
     throw error;
   }
   const cLevel = can(me, "people.team.manage");
-  const [allUsers, team] = await Promise.all([
+  const ceo = can(me, "pricing.cost.view");
+  const [allUsers, team, roles, overview, margins] = await Promise.all([
     (project.can_manage || cLevel) && can(me, "access.user.view") ? apiAll<User>("users") : Promise.resolve([] as User[]),
     cLevel ? api<ProjectTeam>(`team/allocations?project=${project.id}`) : Promise.resolve(null),
+    cLevel ? api<TeamRoleOption[]>("team/role-options") : Promise.resolve([] as TeamRoleOption[]),
+    // Lo que hereda cada persona de Equipo y márgenes: roles (C-level) y costo y venta (solo el CEO).
+    cLevel ? api<TeamOverview>("team/members") : Promise.resolve(null),
+    ceo ? api<TeamMargins>("team/finance") : Promise.resolve(null),
   ]);
   const users = allUsers.filter((u) => u.status === "ACTIVE");
   const assigned = new Set((team?.allocations ?? []).filter((a) => a.status === "ACTIVE").map((a) => a.user));
-  const assignable = allUsers
+  const rolesOf = new Map((overview?.members ?? []).map((m) => [m.id, m.team_roles]));
+  const financeOf = new Map((margins?.members ?? []).map((m) => [m.id, m]));
+  const assignable: AssignablePerson[] = allUsers
     .filter((u) => u.status !== "DEACTIVATED" && !assigned.has(u.id))
-    .map((u) => ({ id: u.id, name: u.full_name ? `${u.full_name} (${u.email})` : u.email }))
+    .map((u) => ({
+      id: u.id,
+      name: u.full_name ? `${u.full_name} (${u.email})` : u.email,
+      roles: rolesOf.get(u.id) ?? [],
+      cost: financeOf.get(u.id)?.cost ?? null,
+      bill: financeOf.get(u.id)?.bill ?? null,
+    }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const path = `/projects/${project.id}`;
   const today = todayIso();
@@ -149,11 +165,18 @@ export default async function ProjectPage({
                   </>
                 }
                 title={`Asignar persona a ${project.code}`}
-                description="Si aún no tiene acceso al proyecto, se le da el rol elegido con alcance a este proyecto."
+                description="Su rol es el global (por defecto, el que tiene en Equipo y márgenes). Si aún no tiene acceso al proyecto, recibe el permiso que da ese rol."
                 size="sm"
                 wide
               >
-                <AllocationForm returnTo={path} today={today} projectId={project.id} users={assignable} costs={team.can_see_costs} />
+                <AllocationForm
+                  returnTo={path}
+                  today={today}
+                  projectId={project.id}
+                  people={assignable}
+                  roles={roles}
+                  costs={team.can_see_costs}
+                />
               </ModalButton>
             )
           }

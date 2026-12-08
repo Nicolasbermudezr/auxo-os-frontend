@@ -567,7 +567,7 @@ function HistoryPanel({
     });
 
   return (
-    <aside aria-label="Historial de versiones" className="w-80 shrink-0 space-y-3 self-start rounded-auxo-md border border-slate-200 bg-white p-4 text-sm lg:sticky lg:top-20">
+    <aside aria-label="Historial de versiones" className="w-80 shrink-0 space-y-3 self-start auxo-glass p-4 text-sm lg:sticky lg:top-20">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold">Historial</h2>
         <Button variant="ghost" size="icon-sm" aria-label="Cerrar historial" onClick={onClose}>

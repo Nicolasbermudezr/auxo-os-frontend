@@ -7,7 +7,8 @@ import { z } from "zod";
 import type { FormState } from "@/lib/messages";
 import { api, ApiError } from "@/lib/server/api";
 import { apiFailure, invalid } from "@/lib/server/form-state";
-import { amount, normalizeFx, pick, uuid } from "@/lib/server/forms";
+import { amount, backTo, normalizeFx, percent, pick, uuid, withOk } from "@/lib/server/forms";
+import { ALLOCATION_ROLES } from "@/lib/server/types";
 
 // Finanzas del equipo: solo el CEO. Validación de forma; el api decide permisos y reglas.
 
@@ -17,17 +18,20 @@ const optionalMoney = z.union([amount, z.literal("").transform(() => null)]);
 const optionalCurrency = z.union([currency, z.literal("")]);
 
 const pair = (amount: string | null, cur: string) => (amount === null) === (cur === "");
+const MARGIN_HINT = "Escribe el margen en %, mayor que 0 y hasta 95 (p. ej. 40 o 37,5).";
 
 export async function saveRole(_prev: FormState, form: FormData): Promise<FormState> {
   const path = `${TEAM}/roles`;
+  // «default»: el rol sigue el margen por defecto (viaja null); «own»: margen propio en %.
+  const ownMargin = form.get("margin_choice") === "own";
   const parsed = z
     .object({
       id: z.union([uuid, z.literal("")]),
       version: z.union([z.coerce.number().int().positive(), z.literal("")]),
       name: z.string().trim().min(2).max(80),
       description: z.string().trim().max(300),
-      bill_rate: amount,
-      bill_currency: currency,
+      target_margin_pct: ownMargin ? percent : z.unknown().transform(() => null),
+      project_access: z.enum(ALLOCATION_ROLES),
       reference_cost: optionalMoney,
       reference_cost_currency: optionalCurrency,
       is_active: z.string(),
@@ -39,8 +43,8 @@ export async function saveRole(_prev: FormState, form: FormData): Promise<FormSt
         "version",
         "name",
         "description",
-        "bill_rate",
-        "bill_currency",
+        "target_margin_pct",
+        "project_access",
         "reference_cost",
         "reference_cost_currency",
         "is_active",
@@ -50,8 +54,8 @@ export async function saveRole(_prev: FormState, form: FormData): Promise<FormSt
     return invalid(form, parsed.error, {
       name: "Entre 2 y 80 caracteres.",
       description: "Máximo 300 caracteres.",
-      bill_rate: "Escribe la tarifa por hora (p. ej. 45 o 45,50).",
-      bill_currency: "Elige la moneda.",
+      target_margin_pct: MARGIN_HINT,
+      project_access: "Elige el permiso que da el rol en un proyecto.",
       reference_cost: "Escribe el costo y su moneda, o deja ambos vacíos.",
     });
   }
@@ -70,32 +74,58 @@ export async function saveRole(_prev: FormState, form: FormData): Promise<FormSt
   redirect(`${path}?ok=${id ? "role-updated" : "role-created"}`);
 }
 
-export async function setMemberFinance(_prev: FormState, form: FormData): Promise<FormState> {
-  const userId = uuid.parse(form.get("user_id"));
-  const version = z.coerce.number().int().min(0).parse(form.get("version"));
-  const path = `${TEAM}/${userId}`;
-  const parsed = z
-    .object({
-      team_role_id: z.union([uuid, z.literal("").transform(() => null)]),
-      bill_rate_override: optionalMoney,
-      bill_override_currency: optionalCurrency,
-    })
-    .refine((d) => pair(d.bill_rate_override, d.bill_override_currency), { path: ["bill_rate_override"] })
-    .safeParse(pick(form, ["team_role_id", "bill_rate_override", "bill_override_currency"]));
-  if (!parsed.success) {
-    return invalid(form, parsed.error, {
-      team_role_id: "Elige un rol.",
-      bill_rate_override: "Escribe la tarifa y su moneda, o deja ambos vacíos.",
-    });
-  }
+/** Margen por defecto de los roles sin margen propio (variable editable en vivo). Solo el CEO. */
+export async function setDefaultMargin(_prev: FormState, form: FormData): Promise<FormState> {
+  const path = `${TEAM}/roles`;
+  const parsed = z.object({ default_margin_pct: percent }).safeParse(pick(form, ["default_margin_pct"]));
+  if (!parsed.success) return invalid(form, parsed.error, { default_margin_pct: MARGIN_HINT });
   try {
-    await api(`team/members/${userId}/finance`, { method: "PUT", ifMatch: version, body: parsed.data });
+    await api("team/default-margin", { method: "PUT", body: parsed.data });
   } catch (error) {
     return apiFailure(form, error, path);
   }
   revalidatePath(path);
   revalidatePath(TEAM);
-  redirect(`${path}?ok=member-finance`);
+  redirect(`${path}?ok=default-margin`);
+}
+
+/**
+ * Rol de la persona (obligatorio) y su margen: el del rol (`margin_choice=role`, viaja null) o uno propio en %.
+ */
+export async function setMemberFinance(_prev: FormState, form: FormData): Promise<FormState> {
+  const userId = uuid.parse(form.get("user_id"));
+  const version = z.coerce.number().int().min(0).parse(form.get("version"));
+  const path = backTo(form, `${TEAM}/${userId}`);
+  const parsed = z
+    .discriminatedUnion("margin_choice", [
+      z.object({ margin_choice: z.literal("role") }),
+      z.object({ margin_choice: z.literal("own"), target_margin_pct: percent }),
+    ])
+    .and(z.object({ team_role_id: uuid }))
+    .safeParse(pick(form, ["margin_choice", "team_role_id", "target_margin_pct"]));
+  if (!parsed.success) {
+    return invalid(form, parsed.error, {
+      margin_choice: "Elige el margen del rol o uno propio.",
+      team_role_id: "Elige un rol: es obligatorio.",
+      target_margin_pct: MARGIN_HINT,
+    });
+  }
+  const d = parsed.data;
+  // Otros roles: solo si el formulario los trae (casillas); si no, el api los deja como están.
+  const extras = z.array(uuid).max(20).safeParse(form.getAll("extra_role_ids"));
+  const body = {
+    team_role_id: d.team_role_id,
+    target_margin_pct: d.margin_choice === "own" ? d.target_margin_pct : null,
+    ...(form.get("extra_roles_sent") && extras.success ? { extra_role_ids: extras.data.filter((id) => id !== d.team_role_id) } : {}),
+  };
+  try {
+    await api(`team/members/${userId}/finance`, { method: "PUT", ifMatch: version, body });
+  } catch (error) {
+    return apiFailure(form, error, path);
+  }
+  revalidatePath(`${TEAM}/${userId}`);
+  revalidatePath(TEAM);
+  redirect(withOk(path, "member-finance"));
 }
 
 /** Tarifa del cliente para un rol (crea o cambia). Versión 0 = aún no existe. */

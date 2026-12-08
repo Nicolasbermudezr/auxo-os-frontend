@@ -93,7 +93,7 @@ export default async function BreakdownPage({
       <Notice error={query.error} ok={query.ok} />
 
       {bd.status === "INVOICED" && (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-auxo-md border border-slate-200 bg-white p-4 text-sm">
+        <section className="flex flex-wrap items-center justify-between gap-3 auxo-glass p-4 text-sm">
           <div>
             <p className="font-medium">
               <FileText aria-hidden className="mr-1 inline size-4" /> Factura {bd.qbo_doc_number || bd.qbo_invoice_id} en QuickBooks
@@ -114,7 +114,7 @@ export default async function BreakdownPage({
         </section>
       )}
 
-      <section className="overflow-x-auto rounded-auxo-md border border-slate-200 bg-white">
+      <section className="overflow-x-auto auxo-glass">
         <h2 className="border-b border-slate-100 p-4 font-semibold">Tareas facturadas ({bd.lines.length})</h2>
         {bd.lines.length === 0 ? (
           <p className="p-4 text-sm text-slate-500">Agrega funcionalidades y mejoras desde la lista de abajo.</p>
@@ -183,7 +183,7 @@ export default async function BreakdownPage({
 
       {draft && (
         <>
-          <section className="rounded-auxo-md border border-slate-200 bg-white">
+          <section className="auxo-glass">
             <h2 className="border-b border-slate-100 p-4 font-semibold">Funcionalidades y mejoras por facturar ({listing.billable_tasks.length})</h2>
             {listing.billable_tasks.length === 0 ? (
               <p className="p-4 text-sm text-slate-500">
@@ -213,7 +213,7 @@ export default async function BreakdownPage({
             )}
           </section>
 
-          <section className="flex flex-wrap items-center justify-between gap-3 rounded-auxo-md border border-slate-200 bg-white p-4">
+          <section className="flex flex-wrap items-center justify-between gap-3 auxo-glass p-4">
             <div className="text-sm">
               <p className="font-medium">Crear la factura en QuickBooks</p>
               <p className="text-slate-600">

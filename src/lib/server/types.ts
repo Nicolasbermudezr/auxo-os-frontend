@@ -313,7 +313,10 @@ export type Allocation = {
   project_code: string;
   project_name: string;
   client_name: string;
+  /** Permiso en el proyecto (lo da el rol global al asignar). */
   role: AllocationRole;
+  /** Rol global con el que se asignó (null en asignaciones anteriores a los roles globales). */
+  team_role: { id: string; name: string } | null;
   monthly_hours: string;
   start_date: string;
   end_date: string | null;
@@ -325,7 +328,7 @@ export type Allocation = {
   /** "hidden": quien consulta no ve costos (solo el CEO los ve). */
   cost_source: "allocation" | "person" | "none" | "hidden";
   monthly_cost: string | null;
-  /** Tarifa de venta propia en este proyecto (reemplaza la de la persona y la de su rol solo en los márgenes). */
+  /** Tarifa de venta propia en este proyecto (reemplaza la del cliente y la calculada con costo + margen, solo en los márgenes). */
   bill_rate_override: string | null;
   bill_override_currency: TeamCurrency | "";
   notes: string;
@@ -351,7 +354,10 @@ export type EmployeeProfile = {
   area: string;
   phone: string;
   city: string;
+  /** Ingreso a la empresa (distinto del inicio en cada proyecto). */
   start_date: string | null;
+  /** Retiro de la empresa. */
+  end_date: string | null;
   contract_type: ContractType | "";
   has_photo: boolean;
   /** Cambia con cada foto nueva (evita mostrar la anterior desde caché). */
@@ -368,15 +374,34 @@ export type TeamMember = TimeOffTotals & {
   email: string;
   status: User["status"];
   profile: EmployeeProfile;
+  team_roles: PersonRole[];
   rate: CostRate | null;
   allocated_hours: string;
   monthly_cost: MoneyTotal[];
   projects: { id: string; code: string }[];
+  /** Tareas sin terminar asignadas en cualquier proyecto. */
+  open_tasks: number;
+  /** Su fecha de retiro ya pasó. */
+  retired: boolean;
 };
 
-export type TeamOverview = { members: TeamMember[]; month_capacity_hours: string; can_see_costs: boolean };
+/** Rol global de una persona; `principal` define su margen y es el rol por defecto al asignarla. */
+export type PersonRole = { id: string; name: string; project_access: AllocationRole; principal: boolean };
+
+export type TeamOverview = {
+  members: TeamMember[];
+  /** Activas, sin retiro y sin tareas abiertas: C-level decide si asignarlas a un proyecto o retirarlas. */
+  idle_members: { id: string; name: string; projects: number }[];
+  month_capacity_hours: string;
+  can_see_costs: boolean;
+};
 
 export type TeamMemberDetail = TimeOffTotals & {
+  /** Rol principal de la persona (por defecto al asignarla a un proyecto). */
+  team_role: { id: string; name: string } | null;
+  /** Todos sus roles globales (el principal primero): con uno de ellos entra a cada proyecto. */
+  team_roles: PersonRole[];
+  open_tasks: number;
   profile: EmployeeProfile;
   rate: CostRate | null;
   rates: CostRate[];
@@ -389,14 +414,18 @@ export type TeamMemberDetail = TimeOffTotals & {
 
 export type ProjectTeam = { allocations: Allocation[]; allocated_hours: string; monthly_cost: MoneyTotal[]; can_see_costs: boolean };
 
-// --- Finanzas del equipo: roles con tarifa de venta, tasa USD/COP y márgenes (solo C-level) ---------
+// --- Finanzas del equipo: roles con margen, tasa USD/COP y márgenes (solo el CEO) -------------------
 
 export type TeamRole = {
   id: string;
   name: string;
   description: string;
-  bill_rate: string;
-  bill_currency: TeamCurrency;
+  /** Margen que rige en % sobre la venta (propio o el por defecto): venta = costo de la persona / (1 - margen). */
+  target_margin_pct: string;
+  /** Sin margen propio: sigue el margen por defecto (variable que edita el CEO). */
+  follows_default: boolean;
+  /** Permiso que da el rol en un proyecto al asignar a alguien con él. */
+  project_access: AllocationRole;
   reference_cost: string | null;
   reference_cost_currency: TeamCurrency | "";
   is_active: boolean;
@@ -404,6 +433,74 @@ export type TeamRole = {
   version: number;
 };
 
+// --- Proveedores (gastos de Brex repartidos entre proyectos): solo el CEO --------------------------------------
+
+export type BrexWebhookResult = "PROCESSED" | "IGNORED" | "FAILED";
+
+export type VendorsOverview = {
+  month: string;
+  brex: {
+    configured: boolean;
+    last_sync: {
+      at: string;
+      since: string;
+      fetched: number;
+      created: number;
+      updated: number;
+      ok: boolean;
+      detail: string;
+    } | null;
+    events: {
+      id: string;
+      webhook_id: string;
+      event_type: string;
+      result: BrexWebhookResult;
+      detail: string;
+      expense_brex_id: string;
+      received_at: string;
+    }[];
+  };
+  vendors: {
+    id: string;
+    name: string;
+    /** Lo marca el CEO: sus gastos se reparten entre los proyectos activos del mes. */
+    is_project_cost: boolean;
+    month_total: MoneyTotal[];
+    month_expenses: number;
+    version: number;
+  }[];
+  expenses: {
+    id: string;
+    vendor: { id: string; name: string };
+    memo: string;
+    amount: string;
+    currency: string;
+    original_amount: string | null;
+    original_currency: string;
+    purchased_at: string;
+    /** Día de la compra en hora de Colombia (con el que se cuenta el mes). */
+    purchased_on: string;
+    brex_status: string;
+    /** Falso si está anulado, cancelado o rechazado. */
+    counts: boolean;
+    is_project_cost: boolean;
+    source: "SYNC" | "WEBHOOK";
+  }[];
+  distribution: {
+    total: MoneyTotal[];
+    /** Proyectos con al menos una asignación que se cruza con el mes. */
+    active_projects: number;
+    projects: { id: string; code: string; name: string; client_name: string; share: MoneyTotal[] }[];
+  };
+};
+
+/** Margen por defecto de los roles sin margen propio (variable editable en vivo). */
+export type DefaultMargin = { default_margin_pct: string; roles_following: number };
+
+/** Rol global activo para asignar a un proyecto (sin márgenes: lo ve también el CTO). */
+export type TeamRoleOption = { id: string; name: string; project_access: AllocationRole };
+
+/** Origen de la venta: margen del rol, margen propio de la persona, tarifario del cliente o tarifa del proyecto. */
 export type RateSource = "role" | "person" | "client" | "allocation";
 
 export type ClientRate = {
@@ -452,10 +549,15 @@ export type MarginMember = {
   has_photo: boolean;
   photo_version: string;
   position: string;
-  team_role: { id: string; name: string } | null;
+  team_role: { id: string; name: string; target_margin_pct: string } | null;
+  /** Otros roles que cumple (además del principal, que define el margen). */
+  extra_roles: { id: string; name: string }[];
   finance_version: number;
-  bill_rate_override: string | null;
-  bill_override_currency: TeamCurrency | "";
+  /** Margen propio de la persona (null = usa el de su rol). */
+  own_margin_pct: string | null;
+  /** Margen que rige (propio o del rol) y su origen; null si no tiene rol. */
+  target_margin_pct: string | null;
+  margin_source: "role" | "person" | null;
   cost: SourcedRate | null;
   bill: SourcedRate | null;
   fx: FxUsed | null;

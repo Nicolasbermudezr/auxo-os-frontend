@@ -29,7 +29,7 @@ export default async function FxPage({ searchParams }: { searchParams: Promise<{
       <PageHeader
         icon={<TrendingUp />}
         title="Equipo y márgenes"
-        description="Tasa USD/COP con que se pasan a dólares los costos de quienes cobran en pesos. Solo la registran CEO y CTO."
+        description="Tasa USD/COP con que se pasan a dólares los costos de quienes cobran en pesos. Solo la registra el CEO."
         actions={
           <ModalButton
             label={

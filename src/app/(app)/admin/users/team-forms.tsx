@@ -9,7 +9,7 @@ import { Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { formatMoney } from "@/lib/format";
 import { EMPTY_FORM } from "@/lib/messages";
-import { ALLOCATION_ROLES, ROLE_LABELS, type Allocation, type CostRate } from "@/lib/server/types";
+import { ROLE_LABELS, type Allocation, type CostRate, type PersonRole, type TeamRoleOption } from "@/lib/server/types";
 
 import { createAllocation, endAllocation, setRate, updateAllocation } from "./team-actions";
 
@@ -18,15 +18,35 @@ type Option = { id: string; name: string };
 const toNumber = (v: string) => Number(v.replace(",", "."));
 
 /** Costo por hora de la persona desde una fecha (historial: la tarifa anterior sigue rigiendo antes de esa fecha). */
-export function RateForm({ userId, today, current }: { userId: string; today: string; current: CostRate | null }) {
+export function RateForm({
+  userId,
+  today,
+  current,
+  returnTo,
+  autoFocus = true,
+}: {
+  userId: string;
+  today: string;
+  current: Pick<CostRate, "hourly_cost" | "currency"> | null;
+  /** A dónde volver tras guardar (por defecto, las finanzas de la persona). */
+  returnTo?: string;
+  autoFocus?: boolean;
+}) {
   const [state, action] = useActionState(setRate, EMPTY_FORM);
   const err = state.fieldErrors ?? {};
   return (
     <form action={action} className="grid gap-4 sm:grid-cols-3">
       <input type="hidden" name="user_id" value={userId} />
+      {returnTo && <input type="hidden" name="return_to" value={returnTo} />}
       <FormError state={state} className="sm:col-span-3" />
       <Field label="Costo por hora" error={err.hourly_cost}>
-        <Input {...fieldProps("hourly_cost", state, current?.hourly_cost)} required inputMode="decimal" className="tabular-nums" autoFocus />
+        <Input
+          {...fieldProps("hourly_cost", state, current?.hourly_cost)}
+          required
+          inputMode="decimal"
+          className="tabular-nums"
+          autoFocus={autoFocus}
+        />
       </Field>
       <Field label="Moneda" error={err.currency}>
         <NativeSelect {...fieldProps("currency", state, current?.currency ?? "USD")}>
@@ -98,7 +118,7 @@ function BillOverrideFields({ state, defaults }: { state: typeof EMPTY_FORM; def
   const err = state.fieldErrors ?? {};
   return (
     <>
-      <Field label="Tarifa de venta propia" hint="Opcional: si se deja vacía se usa la de la persona o la de su rol." error={err.bill_rate_override}>
+      <Field label="Tarifa de venta propia" hint="Opcional: si se deja vacía se usa la del tarifario del cliente o la calculada con su costo + margen." error={err.bill_rate_override}>
         <Input {...fieldProps("bill_rate_override", state, defaults?.rate)} inputMode="decimal" className="tabular-nums" />
       </Field>
       <Field label="Moneda de la tarifa propia" error={err.bill_override_currency}>
@@ -112,54 +132,84 @@ function BillOverrideFields({ state, defaults }: { state: typeof EMPTY_FORM; def
   );
 }
 
+/** Persona que se puede asignar, con lo que hereda de Equipo y márgenes (costo y venta solo para el CEO). */
+export type AssignablePerson = {
+  id: string;
+  name: string;
+  roles: PersonRole[];
+  cost?: { amount: string; currency: string } | null;
+  bill?: { amount: string; currency: string } | null;
+};
+
 /**
  * Asignar una persona a un proyecto. Se usa desde la ficha de la persona (elige proyecto) o desde el
- * proyecto (elige persona). Muestra el costo mensual estimado con el costo vigente o el propio.
+ * proyecto (elige persona). Rol, costo y venta se heredan de Equipo y márgenes y se muestran; solo lo que se
+ * cambie aquí queda propio del proyecto. Muestra el costo mensual estimado.
  */
 export function AllocationForm({
   returnTo,
   today,
-  userId,
+  person,
   projectId,
-  users,
+  people,
   projects,
-  rate,
   costs,
+  roles,
 }: {
   returnTo: string;
   today: string;
-  userId?: string;
+  /** Persona fija (desde su ficha). */
+  person?: AssignablePerson;
   projectId?: string;
-  users?: Option[];
+  /** Personas para elegir (desde el proyecto). */
+  people?: AssignablePerson[];
   projects?: Option[];
-  /** Costo vigente de la persona (solo cuando la persona es fija). */
-  rate?: CostRate | null;
   /** Costos y tarifas propios: solo el CEO. Sin ellos, solo persona, proyecto, rol, horas y fechas. */
   costs: boolean;
+  /** Roles globales activos: solo si la persona aún no tiene roles en Equipo y márgenes. */
+  roles: TeamRoleOption[];
 }) {
   const [state, action] = useActionState(createAllocation, EMPTY_FORM);
   const err = state.fieldErrors ?? {};
+  const [userId, setUserId] = useState(person?.id ?? state.values?.user_id ?? "");
+  const who = person ?? people?.find((p) => p.id === userId);
+  const own = who?.roles ?? [];
+  const options: { id: string; name: string; project_access: TeamRoleOption["project_access"]; principal?: boolean }[] = own.length ? own : roles;
+  const [roleId, setRoleId] = useState(state.values?.team_role_id ?? own[0]?.id ?? "");
+  const chosen = options.find((r) => r.id === roleId);
   const [hours, setHours] = useState(state.values?.monthly_hours ?? "80");
   const [override, setOverride] = useState({
     cost: state.values?.hourly_cost_override ?? "",
     currency: state.values?.override_currency ?? "",
   });
-  const unit = override.cost && override.currency ? { cost: override.cost, currency: override.currency } : rate ? { cost: rate.hourly_cost, currency: rate.currency } : null;
+  const inherited = who?.cost ?? null;
+  const unit =
+    override.cost && override.currency
+      ? { cost: override.cost, currency: override.currency }
+      : inherited
+        ? { cost: inherited.amount, currency: inherited.currency }
+        : null;
   const estimate = unit && Number.isFinite(toNumber(hours) * toNumber(unit.cost)) ? toNumber(hours) * toNumber(unit.cost) : null;
+
+  function pickPerson(id: string) {
+    setUserId(id);
+    // Al cambiar de persona, su rol principal queda elegido por defecto.
+    setRoleId(people?.find((p) => p.id === id)?.roles[0]?.id ?? "");
+  }
 
   return (
     <form action={action} className="grid gap-4 sm:grid-cols-2">
       <input type="hidden" name="return_to" value={returnTo} />
       <FormError state={state} className="sm:col-span-2" />
-      {userId ? (
-        <input type="hidden" name="user_id" value={userId} />
+      {person ? (
+        <input type="hidden" name="user_id" value={person.id} />
       ) : (
         <Field label="Persona" error={err.user_id} className="sm:col-span-2">
-          <NativeSelect {...fieldProps("user_id", state)} required>
+          <NativeSelect name="user_id" value={userId} onChange={(e) => pickPerson(e.target.value)} required aria-invalid={Boolean(err.user_id)}>
             <option value="" disabled>
               Elige…
             </option>
-            {(users ?? []).map((u) => (
+            {(people ?? []).map((u) => (
               <option key={u.id} value={u.id}>
                 {u.name}
               </option>
@@ -183,11 +233,27 @@ export function AllocationForm({
           </NativeSelect>
         </Field>
       )}
-      <Field label="Rol en el proyecto" hint="Se le da este rol si aún no tiene acceso al proyecto." error={err.role}>
-        <NativeSelect {...fieldProps("role", state, "DEVELOPER")}>
-          {ALLOCATION_ROLES.map((r) => (
-            <option key={r} value={r}>
-              {ROLE_LABELS[r]}
+      <Field
+        label="Rol en el proyecto"
+        hint={
+          !who
+            ? "Elige primero a la persona: se usan sus roles de Equipo y márgenes."
+            : chosen
+              ? `Permiso en el proyecto: ${ROLE_LABELS[chosen.project_access]} (si aún no tiene acceso).`
+              : own.length
+                ? "Uno de sus roles."
+                : "Aún no tiene roles en Equipo y márgenes: elige uno."
+        }
+        error={err.team_role_id}
+      >
+        <NativeSelect name="team_role_id" value={roleId} onChange={(e) => setRoleId(e.target.value)} required disabled={!who}>
+          <option value="" disabled>
+            Elige…
+          </option>
+          {options.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.name}
+              {r.principal ? " (principal)" : ""}
             </option>
           ))}
         </NativeSelect>
@@ -203,12 +269,32 @@ export function AllocationForm({
           aria-invalid={Boolean(err.monthly_hours)}
         />
       </Field>
-      <Field label="Inicio" error={err.start_date}>
+      <Field label="Inicio en el proyecto" hint="Distinto de su inicio en la empresa." error={err.start_date}>
         <Input type="date" {...fieldProps("start_date", state, today)} required />
       </Field>
-      <Field label="Fin" hint="Opcional. El acceso vence ese día." error={err.end_date}>
+      <Field label="Fin en el proyecto" hint="Opcional. El acceso al proyecto vence ese día." error={err.end_date}>
         <Input type="date" {...fieldProps("end_date", state)} min={today} />
       </Field>
+      {who && (
+        <div className="rounded-auxo-sm border border-slate-200 p-3 text-sm sm:col-span-2">
+          <p className="text-xs font-medium text-slate-500">Hereda de Equipo y márgenes</p>
+          <p className="mt-1 text-slate-700">
+            Rol: <strong>{chosen?.name ?? own[0]?.name ?? "sin rol"}</strong>
+            {costs && (
+              <>
+                {" · "}Costo: <strong className="tabular-nums">{who.cost ? `${formatMoney(who.cost.amount, who.cost.currency)}/h` : "sin registrar"}</strong>
+                {" · "}Venta: <strong className="tabular-nums">{who.bill ? `${formatMoney(who.bill.amount, who.bill.currency)}/h` : "sin calcular"}</strong>
+              </>
+            )}
+          </p>
+          {costs && (
+            <p className="mt-1 text-xs text-slate-500">
+              Deja vacíos el costo y la tarifa propios para seguir heredando (si cambian en Equipo y márgenes, el proyecto también). Solo lo que
+              escribas abajo queda propio de este proyecto.
+            </p>
+          )}
+        </div>
+      )}
       {costs && (
         <>
           <OverrideFields state={state} onChange={(cost, currency) => setOverride({ cost, currency })} />

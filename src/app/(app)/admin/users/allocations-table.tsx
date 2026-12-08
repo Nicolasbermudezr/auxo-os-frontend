@@ -66,7 +66,8 @@ export function AllocationsTable({
               {by === "project" && <div className="text-xs text-slate-500">{a.client_name}</div>}
             </TableCell>
             <TableCell className="whitespace-nowrap">
-              {ROLE_LABELS[a.role]}
+              {a.team_role?.name ?? ROLE_LABELS[a.role]}
+              {a.team_role && <div className="text-xs text-slate-500">Permiso: {ROLE_LABELS[a.role]}</div>}
               {a.grants_access && a.current && (
                 <div className="text-xs text-slate-500" title="El acceso se revoca al terminar la asignación.">
                   Acceso por asignación

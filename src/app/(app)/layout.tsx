@@ -39,6 +39,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         { href: "/admin/billing", match: "/admin/billing", label: "Facturación", icon: "billing", show: can(me, "billing.manage") },
         // Costos, roles con tarifa de venta, tarifario por cliente, tasa USD/COP y márgenes: solo el CEO.
         { href: "/finance/team", match: "/finance/team", label: "Equipo y márgenes", icon: "margins", show: can(me, "pricing.cost.view") },
+        // Gastos de proveedores en Brex (Figma, GitHub…) repartidos entre los proyectos activos: solo el CEO.
+        { href: "/finance/vendors", match: "/finance/vendors", label: "Proveedores", icon: "vendors", show: can(me, "pricing.cost.view") },
         {
           href: can(me, "fees.invoice.submit") ? "/fees" : "/fees/review",
           match: "/fees",

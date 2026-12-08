@@ -30,6 +30,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   "request-rule-violation":
     "La operación incumple una regla de peticiones (revisa el estado, la nota, las tareas con horas o la evidencia: PDF, PNG o JPG de máx. 10 MB, o un enlace de Google).",
   "precondition-failed": "Alguien modificó este registro mientras lo veías. Recarga la página para ver la versión actual e inténtalo de nuevo.",
+  "brex-not-configured": "Brex aún no está configurado en el backend: falta el token en .env.brex (o en el gestor de secretos).",
+  "brex-error": "Brex rechazó la sincronización o no respondió. Revisa que el token siga vigente y tenga permiso de lectura de gastos.",
 };
 
 export const OK_MESSAGES: Record<string, string> = {
@@ -43,6 +45,10 @@ export const OK_MESSAGES: Record<string, string> = {
   "time-logged": "Horas registradas en la tarea.",
   "qbo-connected": "QuickBooks conectado. Las facturas se crearán sin enviarse al cliente.",
   "qbo-disconnected": "QuickBooks desconectado y autorización revocada.",
+  "brex-synced": "Gastos sincronizados con Brex.",
+  "default-margin": "Margen por defecto actualizado. Los roles que lo siguen ya usan el nuevo valor.",
+  "vendor-shared": "El proveedor ahora se reparte entre los proyectos activos.",
+  "vendor-unshared": "El proveedor ya no se reparte entre los proyectos.",
   "rate-set": "Tarifa por hora registrada.",
   "breakdown-created": "Desglose creado. Agrega las funcionalidades y mejoras a facturar.",
   "lines-added": "Tareas agregadas al desglose.",
@@ -65,10 +71,10 @@ export const OK_MESSAGES: Record<string, string> = {
   "fee-paid": "Pago registrado. Los márgenes del equipo ya usan esta tasa.",
   "role-created": "Rol creado.",
   "role-updated": "Rol actualizado.",
-  "member-finance": "Rol y tarifa de venta guardados.",
+  "member-finance": "Rol y margen guardados.",
   "fx-saved": "Tasa de referencia guardada.",
   "client-rate": "Tarifa del cliente guardada. Los márgenes de sus proyectos ya la usan.",
-  "client-rate-removed": "Tarifa del cliente quitada: vuelve a regir la de la persona o la general del rol.",
+  "client-rate-removed": "Tarifa del cliente quitada: vuelve a regir la venta calculada con costo + margen.",
   invited: "Usuario invitado. Podrá entrar con su cuenta de Google Workspace.",
   granted: "Rol asignado.",
   revoked: "Rol revocado.",

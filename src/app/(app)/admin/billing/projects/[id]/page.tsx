@@ -99,7 +99,7 @@ export default async function ProjectBillingPage({
       </dl>
 
       {/* Auditoría por tipo */}
-      <section className="overflow-x-auto rounded-auxo-md border border-slate-200 bg-white">
+      <section className="overflow-x-auto auxo-glass">
         <h2 className="border-b border-slate-100 p-4 font-semibold">Auditoría por tipo de tarea</h2>
         <table className="w-full min-w-[56rem] text-sm">
           <thead className="text-left text-xs text-slate-500">
@@ -135,7 +135,7 @@ export default async function ProjectBillingPage({
       </section>
 
       {audit.overruns.length > 0 && (
-        <section className="rounded-auxo-md border border-slate-200 bg-white">
+        <section className="auxo-glass">
           <h2 className="border-b border-slate-100 p-4 font-semibold">Tareas que superaron lo estimado</h2>
           <ul className="divide-y divide-slate-100 text-sm">
             {audit.overruns.map((t) => (
@@ -158,7 +158,7 @@ export default async function ProjectBillingPage({
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         {/* Desgloses */}
-        <section className="rounded-auxo-md border border-slate-200 bg-white">
+        <section className="auxo-glass">
           <div className="flex items-center justify-between border-b border-slate-100 p-4">
             <h2 className="font-semibold">Desgloses de facturación</h2>
             <ModalButton
@@ -201,7 +201,7 @@ export default async function ProjectBillingPage({
         </section>
 
         {/* Tarifa */}
-        <section className="space-y-4 rounded-auxo-md border border-slate-200 bg-white p-4">
+        <section className="space-y-4 auxo-glass p-4">
           <h2 className="font-semibold">Tarifa por hora</h2>
           <RateForm projectId={id.data} currency={currency} today={today} />
           {rates.length > 0 && (
@@ -254,7 +254,7 @@ function AuditTr({
 
 function Stat({ label, value, danger = false }: { label: string; value: string; danger?: boolean }) {
   return (
-    <div className="rounded-auxo-md border border-slate-200 bg-white p-4">
+    <div className="auxo-glass p-4">
       <dt className="text-xs text-slate-500">{label}</dt>
       <dd className={cn("mt-1 text-xl font-semibold tabular-nums", danger ? "text-auxo-status-danger" : "text-auxo-ink")}>{value}</dd>
     </div>

@@ -12,7 +12,7 @@ import { CONTRACT_LABELS, type ContractType, type EmployeeProfile } from "@/lib/
 
 import { removePhoto, saveProfile, uploadPhoto } from "./profile-actions";
 
-/** Datos básicos del empleado: cargo, área, contacto, ingreso y contrato. */
+/** Datos básicos del empleado: cargo, área, contacto, inicio y retiro de la empresa y contrato. */
 export function ProfileForm({ userId, profile }: { userId: string; profile: EmployeeProfile }) {
   const [state, action] = useActionState(saveProfile, EMPTY_FORM);
   const err = state.fieldErrors ?? {};
@@ -33,8 +33,11 @@ export function ProfileForm({ userId, profile }: { userId: string; profile: Empl
       <Field label="Ciudad" error={err.city}>
         <Input {...fieldProps("city", state, profile.city)} maxLength={80} />
       </Field>
-      <Field label="Fecha de ingreso" error={err.start_date}>
+      <Field label="Inicio en la empresa" hint="Distinta del inicio en cada proyecto (se pone al asignarla)." error={err.start_date}>
         <Input type="date" {...fieldProps("start_date", state, profile.start_date)} />
+      </Field>
+      <Field label="Retiro de la empresa" hint="Opcional. Vacío mientras siga en AUXO." error={err.end_date}>
+        <Input type="date" {...fieldProps("end_date", state, profile.end_date)} />
       </Field>
       <Field label="Tipo de contrato" error={err.contract_type}>
         <NativeSelect {...fieldProps("contract_type", state, profile.contract_type)}>

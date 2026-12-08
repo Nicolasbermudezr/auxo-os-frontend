@@ -12,7 +12,7 @@ export function DaysTable({ days, total }: { days: FeeDay[]; total: string }) {
     days.reduce((acc, d) => acc + Number(d[key]), 0);
 
   return (
-    <div className="overflow-x-auto rounded-auxo-md border border-slate-200">
+    <div className="auxo-glass overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead className="bg-slate-50 font-mono text-[11px] tracking-[0.08em] text-slate-600 uppercase">
           <tr>

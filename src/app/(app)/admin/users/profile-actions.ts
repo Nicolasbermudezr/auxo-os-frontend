@@ -41,9 +41,13 @@ export async function saveProfile(_prev: FormState, form: FormData): Promise<For
       phone: z.string().trim().regex(/^[0-9+()\- ]{0,30}$/),
       city: z.string().trim().max(80),
       start_date: z.union([z.iso.date(), z.literal("").transform(() => null)]),
+      end_date: z.union([z.iso.date(), z.literal("").transform(() => null)]),
       contract_type: z.enum(["", "EMPLOYMENT", "SERVICES", "OTHER"]),
     })
-    .safeParse(Object.fromEntries(["position", "area", "phone", "city", "start_date", "contract_type"].map((n) => [n, read(n)])));
+    .refine((d) => !d.start_date || !d.end_date || d.end_date >= d.start_date, { path: ["end_date"] })
+    .safeParse(
+      Object.fromEntries(["position", "area", "phone", "city", "start_date", "end_date", "contract_type"].map((n) => [n, read(n)])),
+    );
   if (!parsed.success) {
     return invalid(form, parsed.error, {
       position: "Máximo 120 caracteres.",
@@ -51,6 +55,7 @@ export async function saveProfile(_prev: FormState, form: FormData): Promise<For
       phone: "Solo números, espacios y + ( ) -; máximo 30.",
       city: "Máximo 80 caracteres.",
       start_date: "Fecha inválida.",
+      end_date: "Debe ser igual o posterior al inicio en la empresa.",
       contract_type: "Elige el tipo de contrato.",
     });
   }

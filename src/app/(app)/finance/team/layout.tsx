@@ -39,7 +39,7 @@ export default async function FinanceTeamLayout({ children }: { children: React.
               items: [
                 { href: "/finance/team", label: "Márgenes del equipo", icon: "list" },
                 { href: "/finance/team/clients", label: "Tarifas por cliente", icon: "client", prefix: true },
-                { href: "/finance/team/roles", label: "Roles y tarifas", icon: "money" },
+                { href: "/finance/team/roles", label: "Roles y márgenes", icon: "money" },
                 { href: "/finance/team/fx", label: "Tasa USD/COP", icon: "settings" },
               ],
             },

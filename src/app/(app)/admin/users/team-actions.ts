@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { FormState } from "@/lib/messages";
 import { api, ApiError } from "@/lib/server/api";
 import { apiFailure, invalid } from "@/lib/server/form-state";
-import { amount, optionalDate, pick, uuid } from "@/lib/server/forms";
+import { amount, backTo, optionalDate, pick, uuid, withOk } from "@/lib/server/forms";
 
 // Equipo: costos solo el CEO; asignaciones también el CTO. La validación aquí es de forma; el api decide.
 // Costos y asignaciones se gestionan desde Finanzas › Equipo y márgenes (/finance/team) y desde cada proyecto.
@@ -21,13 +21,6 @@ const hours = z
   .transform((v) => v.replace(",", "."))
   .refine((v) => Number(v) >= 0.5 && Number(v) <= 300);
 const currency = z.enum(["USD", "COP"]);
-const ROLES = ["PROJECT", "DEVELOPER", "QA", "DESIGN", "DEVOPS"] as const;
-
-/** Solo se vuelve a la ficha de una persona o a un proyecto (nunca a una URL arbitraria). */
-function backTo(form: FormData, fallback: string): string {
-  const raw = String(form.get("return_to") ?? "");
-  return /^\/(finance\/team|projects)\/[0-9a-f-]{36}$/i.test(raw) ? raw : fallback;
-}
 
 const TEAM = "/finance/team";
 
@@ -47,7 +40,7 @@ const OVERRIDE_FIELDS = ["hourly_cost_override", "override_currency", "bill_rate
 
 export async function setRate(_prev: FormState, form: FormData): Promise<FormState> {
   const userId = uuid.parse(form.get("user_id"));
-  const path = `${TEAM}/${userId}`;
+  const path = backTo(form, `${TEAM}/${userId}`);
   const parsed = z
     .object({ hourly_cost: amount, currency, valid_from: date, note: z.string().trim().max(500) })
     .safeParse(pick(form, ["hourly_cost", "currency", "valid_from", "note"]));
@@ -64,17 +57,17 @@ export async function setRate(_prev: FormState, form: FormData): Promise<FormSta
   } catch (error) {
     return apiFailure(form, error, path);
   }
-  revalidatePath(path);
+  revalidatePath(`${TEAM}/${userId}`);
   revalidatePath(TEAM);
   revalidatePath("/admin/users");
-  redirect(`${path}?ok=rate`);
+  redirect(withOk(path, "rate"));
 }
 
 export async function createAllocation(_prev: FormState, form: FormData): Promise<FormState> {
   const values = pick(form, [
     "user_id",
     "project_id",
-    "role",
+    "team_role_id",
     "monthly_hours",
     "start_date",
     "end_date",
@@ -85,7 +78,8 @@ export async function createAllocation(_prev: FormState, form: FormData): Promis
     .object({
       user_id: uuid,
       project_id: uuid,
-      role: z.enum(ROLES),
+      // Rol global; vacío = el rol de la persona (lo resuelve el api).
+      team_role_id: z.union([uuid, z.literal("").transform(() => null)]),
       monthly_hours: hours,
       start_date: date,
       end_date: optionalDate,
@@ -98,7 +92,7 @@ export async function createAllocation(_prev: FormState, form: FormData): Promis
     return invalid(form, parsed.error, {
       user_id: "Elige a la persona.",
       project_id: "Elige el proyecto.",
-      role: "Elige el rol en el proyecto.",
+      team_role_id: "Elige el rol en el proyecto.",
       monthly_hours: "Entre 0,5 y 300 horas al mes.",
       start_date: "Elige la fecha de inicio.",
       end_date: "Fecha inválida.",
@@ -116,7 +110,7 @@ export async function createAllocation(_prev: FormState, form: FormData): Promis
   revalidatePath(path);
   revalidatePath(TEAM);
   revalidatePath("/admin/users");
-  redirect(`${path}?ok=allocated`);
+  redirect(withOk(path, "allocated"));
 }
 
 export async function updateAllocation(_prev: FormState, form: FormData): Promise<FormState> {
@@ -145,7 +139,7 @@ export async function updateAllocation(_prev: FormState, form: FormData): Promis
   revalidatePath(path);
   revalidatePath(TEAM);
   revalidatePath("/admin/users");
-  redirect(`${path}?ok=allocation-updated`);
+  redirect(withOk(path, "allocation-updated"));
 }
 
 export async function endAllocation(form: FormData): Promise<void> {
@@ -157,10 +151,10 @@ export async function endAllocation(form: FormData): Promise<void> {
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
     if (error.slug === "reauthentication-required") redirect(`/login?reauth=1&next=${encodeURIComponent(path)}`);
-    redirect(`${path}?error=${encodeURIComponent(error.slug)}`);
+    redirect(`${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(error.slug)}`);
   }
   revalidatePath(path);
   revalidatePath(TEAM);
   revalidatePath("/admin/users");
-  redirect(`${path}?ok=allocation-ended`);
+  redirect(withOk(path, "allocation-ended"));
 }

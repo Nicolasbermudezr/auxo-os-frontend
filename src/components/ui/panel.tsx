@@ -3,7 +3,7 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-/** Sección con borde fino (docs/07: trazos finos y aire antes que sombras). */
+/** Sección en tarjeta de vidrio (`auxo-glass`): translúcida, esquinas amplias y sombra suave de la marca. */
 export function Panel({
   title,
   description,
@@ -17,7 +17,7 @@ export function Panel({
   actions?: React.ReactNode;
 }) {
   return (
-    <section className={cn("rounded-auxo-md border border-slate-200 bg-white p-6", className)} {...props}>
+    <section className={cn("auxo-glass p-6", className)} {...props}>
       {(title || actions) && (
         <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -107,7 +107,7 @@ export function Stat({
 }) {
   const warn = tone === "warning";
   return (
-    <div className={cn("rounded-auxo-md border p-4", warn ? "border-auxo-status-warning/30 bg-auxo-status-warning-soft" : "border-slate-200 bg-white")}>
+    <div className={cn("auxo-glass p-5", warn && "border-auxo-status-warning/30 bg-auxo-status-warning-soft/80")}>
       <p className="font-mono text-[11px] tracking-[0.08em] text-slate-600 uppercase">{label}</p>
       <p className={cn("mt-1 text-2xl font-light tabular-nums", warn && "text-auxo-status-warning")}>{value}</p>
       {sub && <p className="text-xs text-slate-500">{sub}</p>}

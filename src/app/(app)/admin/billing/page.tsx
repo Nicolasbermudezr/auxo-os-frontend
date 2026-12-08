@@ -40,7 +40,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       </header>
       <Notice error={query.error} ok={query.ok} />
 
-      <section className="space-y-4 rounded-auxo-md border border-slate-200 bg-white p-5">
+      <section className="space-y-4 auxo-glass p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-semibold">
             <Link2 aria-hidden className="size-5 text-auxo-accent" /> QuickBooks Online
@@ -111,7 +111,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         {qbo.configured && !qbo.can_connect && <p className="text-xs text-slate-500">Solo el CEO conecta o desconecta QuickBooks.</p>}
       </section>
 
-      <section className="rounded-auxo-md border border-slate-200 bg-white">
+      <section className="auxo-glass">
         <h2 className="border-b border-slate-100 p-4 font-semibold">Proyectos ({active.length})</h2>
         {active.length === 0 ? (
           <p className="p-4 text-sm text-slate-500">No hay proyectos activos.</p>

@@ -54,7 +54,7 @@ export default async function TaskImportPage({ params }: { params: Promise<{ id:
         </p>
       ) : (
         <>
-          <section aria-labelledby="template" className="rounded-auxo-md border border-auxo-line bg-auxo-surface-1 p-6">
+          <section aria-labelledby="template" className="auxo-glass p-6">
             <h2 id="template" className="font-semibold">
               1. Usa la plantilla
             </h2>

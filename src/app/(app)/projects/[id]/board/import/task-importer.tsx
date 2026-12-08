@@ -104,7 +104,7 @@ export function TaskImporter({ projectId }: { projectId: string }) {
 
   return (
     <div className="space-y-6">
-      <section aria-labelledby={`${ids}-source`} className="rounded-auxo-md border border-auxo-line bg-auxo-surface-1 p-6">
+      <section aria-labelledby={`${ids}-source`} className="auxo-glass p-6">
         <h2 id={`${ids}-source`} className="font-semibold text-auxo-ink">
           2. Trae tus tareas
         </h2>
@@ -177,7 +177,7 @@ export function TaskImporter({ projectId }: { projectId: string }) {
       </section>
 
       {preview && (
-        <section aria-labelledby={`${ids}-preview`} className="rounded-auxo-md border border-auxo-line bg-auxo-surface-1 p-6">
+        <section aria-labelledby={`${ids}-preview`} className="auxo-glass p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id={`${ids}-preview`} className="font-semibold text-auxo-ink">
               3. Revisa y asigna responsables

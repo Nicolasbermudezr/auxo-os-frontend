@@ -15,10 +15,11 @@ import type { ClientRates } from "@/lib/server/types";
 
 import { removeClientRate } from "../actions";
 import { ClientRateForm } from "../forms";
+import { pct } from "../shared";
 
 /**
  * Tarifario por cliente (solo el CEO): lo que cada cliente paga por una hora de cada rol del equipo. En los
- * márgenes de sus proyectos reemplaza la tarifa propia de la persona y la general del rol.
+ * márgenes de sus proyectos reemplaza la venta calculada con costo + margen.
  */
 export default async function ClientRatesPage({ searchParams }: { searchParams: Promise<{ client?: string; error?: string; ok?: string }> }) {
   const me = await requireMe();
@@ -34,7 +35,7 @@ export default async function ClientRatesPage({ searchParams }: { searchParams: 
       <PageHeader
         icon={<Building2 />}
         title={client ? `Tarifas · ${client.name}` : "Tarifas por cliente"}
-        description="Lo que el cliente paga por una hora de cada rol. En los márgenes de sus proyectos manda sobre la tarifa de la persona y la general del rol; solo la tarifa propia de una asignación la reemplaza."
+        description="Lo que el cliente paga por una hora de cada rol. En los márgenes de sus proyectos manda sobre la venta calculada con costo + margen; solo la tarifa propia de una asignación la reemplaza."
       />
       <Notice error={query.error} ok={query.ok} />
 
@@ -44,7 +45,7 @@ export default async function ClientRatesPage({ searchParams }: { searchParams: 
         <p className="rounded-auxo-md border border-dashed border-slate-300 p-6 text-sm text-slate-600">
           Primero crea los roles del equipo en{" "}
           <Link href="/finance/team/roles" className="text-auxo-accent hover:underline">
-            Roles y tarifas
+            Roles y márgenes
           </Link>
           .
         </p>
@@ -53,7 +54,7 @@ export default async function ClientRatesPage({ searchParams }: { searchParams: 
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead>Rol</TableHead>
-              <TableHead className="text-right">Tarifa general</TableHead>
+              <TableHead className="text-right">Margen del rol</TableHead>
               <TableHead className="text-right">Tarifa de {client.name}</TableHead>
               <TableHead>Actualizada</TableHead>
               <TableHead>
@@ -65,7 +66,6 @@ export default async function ClientRatesPage({ searchParams }: { searchParams: 
             {roles.length === 0 && <TableEmpty colSpan={5}>Sin roles.</TableEmpty>}
             {roles.map((role) => {
               const rate = rateByRole.get(role.id);
-              const diff = rate && rate.bill_currency === role.bill_currency ? Number(rate.bill_rate) - Number(role.bill_rate) : null;
               return (
                 <TableRow key={role.id} className={role.is_active ? undefined : "text-slate-500"}>
                   <TableCell>
@@ -76,20 +76,12 @@ export default async function ClientRatesPage({ searchParams }: { searchParams: 
                       </Badge>
                     )}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums whitespace-nowrap text-slate-600">{formatMoney(role.bill_rate, role.bill_currency)}</TableCell>
+                  <TableCell className="text-right tabular-nums whitespace-nowrap text-slate-600">{pct(role.target_margin_pct)}</TableCell>
                   <TableCell className="text-right tabular-nums whitespace-nowrap">
                     {rate ? (
-                      <>
-                        <span className="font-medium">{formatMoney(rate.bill_rate, rate.bill_currency)}</span>
-                        {diff !== null && diff !== 0 && (
-                          <div className={diff < 0 ? "text-xs text-auxo-status-warning" : "text-xs text-slate-500"}>
-                            {diff > 0 ? "+" : "−"}
-                            {formatMoney(Math.abs(diff), rate.bill_currency)} vs. general
-                          </div>
-                        )}
-                      </>
+                      <span className="font-medium">{formatMoney(rate.bill_rate, rate.bill_currency)}</span>
                     ) : (
-                      <span className="text-slate-400">Usa la general</span>
+                      <span className="text-slate-400">Costo + margen</span>
                     )}
                   </TableCell>
                   <TableCell className="text-xs text-slate-500">
@@ -128,7 +120,7 @@ export default async function ClientRatesPage({ searchParams }: { searchParams: 
                             size="sm"
                             className="text-auxo-status-danger"
                             title="¿Quitar esta tarifa?"
-                            description={`${client.name} volverá a usar la tarifa de la persona o la general de ${role.name} en los márgenes.`}
+                            description={`En los márgenes de ${client.name}, ${role.name} volverá a la venta calculada con costo + margen.`}
                             confirmLabel="Sí, quitar"
                           >
                             <Trash2 aria-hidden /> Quitar
@@ -144,8 +136,8 @@ export default async function ClientRatesPage({ searchParams }: { searchParams: 
         </Table>
       )}
       <p className="text-xs text-slate-500">
-        Prioridad de la tarifa de venta en los márgenes: la propia de la asignación → la del cliente para el rol de la persona → la propia de la
-        persona → la general del rol. La factura al cliente sigue usando la tarifa del proyecto en Facturación.
+        Prioridad de la venta en los márgenes: la tarifa propia de la asignación → la del cliente para el rol de la persona → la calculada con
+        su costo y su margen (propio o del rol). La factura al cliente sigue usando la tarifa del proyecto en Facturación.
       </p>
     </div>
   );

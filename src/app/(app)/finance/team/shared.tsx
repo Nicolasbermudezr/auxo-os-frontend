@@ -2,12 +2,18 @@ import { formatMoney } from "@/lib/format";
 import type { FxUsed, RateSource, SourcedRate } from "@/lib/server/types";
 import { cn } from "@/lib/utils";
 
+/** De dónde sale la venta por hora. */
 export const SOURCE_LABELS: Record<RateSource, string> = {
-  role: "Del rol",
-  person: "De la persona",
-  client: "Del cliente",
+  role: "Margen del rol",
+  person: "Margen propio",
+  client: "Tarifario del cliente",
   allocation: "Del proyecto",
 };
+
+/** Porcentaje a la colombiana: «40 %», «37,5 %». */
+export function pct(value: string | number): string {
+  return `${Number(value).toLocaleString("es-CO", { maximumFractionDigits: 2 })} %`;
+}
 
 export function usd(value: string | null | undefined): string {
   return value === null || value === undefined ? "—" : formatMoney(value, "USD");

@@ -68,7 +68,7 @@ export default async function ProjectsHome() {
             <li key={c.id}>
               <Link
                 href={`/projects/list?client=${c.id}`}
-                className="group block h-full rounded-auxo-md border border-slate-200 bg-white p-5 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+                className="group auxo-glass block h-full p-5 transition hover:-translate-y-0.5 hover:border-brand-200 hover:bg-white/85"
               >
                 <span className="font-mono text-[11px] tracking-[0.08em] text-slate-500">{c.code}</span>
                 <span className="mt-1 flex items-center justify-between gap-2 text-lg font-light">

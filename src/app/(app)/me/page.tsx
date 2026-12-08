@@ -21,7 +21,7 @@ export default async function MyProfilePage({ searchParams }: { searchParams: Pr
     <div className="max-w-2xl space-y-6">
       <h1 className="text-2xl font-semibold text-auxo-ink">Mi perfil</h1>
       <Notice error={query.error} ok={query.ok} />
-      <section className="flex flex-wrap items-start gap-6 rounded-auxo-md border border-slate-200 bg-white p-6">
+      <section className="flex flex-wrap items-start gap-6 auxo-glass p-6">
         <Avatar userId={me.user.id} name={name} hasPhoto={photo.has_photo} version={photo.photo_version} size="lg" />
         <div className="min-w-0 flex-1 space-y-4">
           <div>

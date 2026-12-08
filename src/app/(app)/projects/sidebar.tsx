@@ -76,7 +76,7 @@ export function ProjectsSidebar({ clients, canManageClients }: { clients: Sideba
         onClick={() => setMobileOpen((o) => !o)}
         aria-expanded={mobileOpen}
         aria-controls="projects-tree"
-        className="flex w-full items-center justify-between rounded-auxo-md border border-slate-200 bg-white px-4 py-3 text-sm font-medium lg:hidden"
+        className="flex w-full items-center justify-between auxo-glass px-4 py-3 text-sm font-medium lg:hidden"
       >
         <span className="flex items-center gap-2">
           <FolderKanban aria-hidden className="size-4" />
@@ -90,7 +90,7 @@ export function ProjectsSidebar({ clients, canManageClients }: { clients: Sideba
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("a")) setMobileOpen(false);
         }}
-        className={cn("mt-2 rounded-auxo-md border border-slate-200 bg-white p-3 lg:mt-0 lg:block", !mobileOpen && "hidden")}
+        className={cn("auxo-glass mt-2 p-3 lg:mt-0 lg:block", !mobileOpen && "hidden")}
       >
         <div className="relative mb-3">
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-slate-400" />

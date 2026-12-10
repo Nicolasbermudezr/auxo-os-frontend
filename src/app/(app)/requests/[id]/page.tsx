@@ -13,7 +13,7 @@ import { Input, NativeSelect } from "@/components/ui/input";
 import { PageHeader, Panel } from "@/components/ui/panel";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { DriveStatus } from "@/lib/docs-types";
+import { safeGoogleUrl, type DriveStatus } from "@/lib/docs-types";
 import { formatDateTime, formatDay, formatHours } from "@/lib/format";
 import { api, ApiError } from "@/lib/server/api";
 import { requireMe } from "@/lib/server/session";
@@ -322,7 +322,9 @@ export default async function RequestPage({
               <p className="text-sm text-slate-600">Sin evidencia todavía.</p>
             ) : (
               <ul className="divide-y divide-slate-100">
-                {req.evidence.map((e) => (
+                {req.evidence.map((e) => {
+                  const googleHref = e.kind === "GOOGLE" ? safeGoogleUrl(e.url) : null;
+                  return (
                   <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
                     <span className="flex min-w-0 items-start gap-2">
                       {e.kind === "GOOGLE" ? (
@@ -331,10 +333,14 @@ export default async function RequestPage({
                         <FileText aria-hidden className="mt-0.5 size-4 shrink-0 text-slate-500" />
                       )}
                       <span className="min-w-0">
-                        {e.kind === "GOOGLE" && e.url ? (
-                          <a href={e.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium hover:text-auxo-accent">
-                            {e.name} <ExternalLink aria-hidden className="size-3" />
-                          </a>
+                        {e.kind === "GOOGLE" ? (
+                          googleHref ? (
+                            <a href={googleHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium hover:text-auxo-accent">
+                              {e.name} <ExternalLink aria-hidden className="size-3" />
+                            </a>
+                          ) : (
+                            <span className="font-medium">{e.name}</span>
+                          )
                         ) : (
                           <a href={`/requests/evidence/${e.id}`} className="inline-flex items-center gap-1 font-medium hover:text-auxo-accent">
                             {e.name} <Download aria-hidden className="size-3" />
@@ -363,7 +369,8 @@ export default async function RequestPage({
                       </form>
                     )}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </Panel>

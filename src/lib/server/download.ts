@@ -30,8 +30,7 @@ export async function forwardDownload(rawId: string, apiPath: (id: string) => st
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'",
     });
-    const length = upstream.headers.get("Content-Length");
-    if (length) headers.set("Content-Length", length);
+    // No se copia Content-Length del api: lo calcula el runtime (evita desincronización de respuesta).
     return new NextResponse(upstream.body, { status: 200, headers });
   } catch (error) {
     if (error instanceof ApiError) return error.problem.status === 401 ? new NextResponse(null, { status: 401 }) : notFound();

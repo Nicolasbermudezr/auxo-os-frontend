@@ -1,5 +1,7 @@
 import "server-only";
 
+import { isIP } from "node:net";
+
 import { cookies, headers } from "next/headers";
 
 import { ACCESS_COOKIE, config } from "./config";
@@ -34,9 +36,22 @@ type ApiOptions = {
   form?: FormData;
 };
 
+/**
+ * IP del cliente según `X-Forwarded-For`. Cada proxy de confianza agrega la IP de quien le habló al final de la
+ * lista; las entradas de la izquierda las controla el cliente y no sirven. Se toma la N-ésima desde la derecha
+ * (N = `AUXO_TRUSTED_PROXY_HOPS`) y solo si es una IP válida; si no, no se envía IP.
+ */
+function clientIp(forwardedFor: string | null): string | undefined {
+  if (!forwardedFor) return undefined;
+  const hops = config.trustedProxyHops();
+  const entries = forwardedFor.split(",").map((entry) => entry.trim());
+  const candidate = entries[entries.length - hops];
+  return candidate && isIP(candidate) !== 0 ? candidate : undefined;
+}
+
 async function clientContext(): Promise<Record<string, string>> {
   const h = await headers();
-  const forwarded = h.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const forwarded = clientIp(h.get("x-forwarded-for"));
   const ctx: Record<string, string> = {};
   if (forwarded) ctx["X-Auxo-Client-IP"] = forwarded;
   const ua = h.get("user-agent");

@@ -28,6 +28,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm test
       - run: npm audit --omit=dev --audit-level=moderate
       - run: npm run build
         env:

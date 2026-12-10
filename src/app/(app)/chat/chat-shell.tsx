@@ -95,12 +95,16 @@ export function ChatShell({
     void loadSidebar().then((next) => next && setSidebar(next));
   }, []);
 
-  // La conversación abierta queda leída en la barra (el servidor la marca al abrirla).
-  useEffect(() => {
-    if (!openId) return;
-    const clear = (items: SidebarItem[]) => items.map((c) => (c.id === openId ? { ...c, unread: 0, mentions: 0 } : c));
-    setSidebar((s) => ({ ...s, channels: clear(s.channels), projects: clear(s.projects), directs: clear(s.directs) }));
-  }, [openId]);
+  // La conversación abierta queda leída en la barra (el servidor la marca al abrirla). Se ajusta el estado durante
+  // el render al cambiar de conversación (patrón recomendado por React) en lugar de en un efecto.
+  const [clearedFor, setClearedFor] = useState<string | null>(null);
+  if (openId !== clearedFor) {
+    setClearedFor(openId);
+    if (openId) {
+      const clear = (items: SidebarItem[]) => items.map((c) => (c.id === openId ? { ...c, unread: 0, mentions: 0 } : c));
+      setSidebar((s) => ({ ...s, channels: clear(s.channels), projects: clear(s.projects), directs: clear(s.directs) }));
+    }
+  }
 
   useEffect(() => {
     const source = new EventSource(`/chat/stream?after=${startCursor}`);

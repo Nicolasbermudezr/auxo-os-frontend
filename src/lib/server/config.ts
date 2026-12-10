@@ -23,5 +23,7 @@ export const config = {
 export const ACCESS_COOKIE = "__Host-auxo_access";
 export const REFRESH_COOKIE = "__Host-auxo_refresh";
 export const RETURN_TO_COOKIE = "__Host-auxo_return_to";
+/** Vincula el login OIDC al navegador que lo inició (anti login-CSRF); se reenvía en el callback. */
+export const OIDC_BINDING_COOKIE = "__Host-auxo_oidc_binding";
 /** Último tablero abierto (solo el id del proyecto; el api vuelve a autorizar al abrirlo). Lo escribe proxy.ts. */
 export const LAST_PROJECT_COOKIE = "__Host-auxo_last_project";

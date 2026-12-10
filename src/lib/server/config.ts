@@ -10,6 +10,11 @@ export const config = {
   apiUrl: () => required("AUXO_API_URL"),
   publicOrigin: () => required("AUXO_PUBLIC_ORIGIN"),
   servicePrivateKeyPem: () => required("AUXO_SERVICE_PRIVATE_KEY_PEM").replaceAll("\\n", "\n"),
+  /** Proxies de confianza delante de la web (balanceador, CDN...): cuántas entradas de `X-Forwarded-For` se leen desde la derecha. */
+  trustedProxyHops: (): number => {
+    const hops = Number(process.env.AUXO_TRUSTED_PROXY_HOPS ?? "1");
+    return Number.isInteger(hops) && hops >= 1 && hops <= 10 ? hops : 1;
+  },
   /** TEMPORAL (ADR-014): login con contraseña solo en local. El api lo vuelve a exigir (404 si está apagado). */
   passwordLogin: () => process.env.AUXO_PASSWORD_LOGIN === "true" && process.env.AUXO_ENV === "local",
 };

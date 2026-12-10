@@ -29,6 +29,10 @@ La web queda en `http://localhost:3000` (o en `AUXO_WEB_PORT`). Node.js no es ne
 docker run --rm -v "$PWD":/app -w /app node:22-alpine sh -c "npm ci --ignore-scripts && npm run typecheck && npm run lint"
 ```
 
+## Variables de entorno del servidor
+
+- `AUXO_TRUSTED_PROXY_HOPS` (opcional, por defecto `1`, rango 1-10): cantidad de proxies de confianza delante de la web. La IP de auditoría que se envía al api es la entrada N-ésima desde la derecha de `X-Forwarded-For` (las de la izquierda las controla el cliente); si no es una IP válida, no se envía ninguna.
+
 ## Sistema de diseño
 
 Los colores, tipografía y tokens salen de una sola fuente: `python3 design/auxo/generate.py` (desde la raíz de este repo) regenera `src/styles/auxo.css` y la especificación `design/auxo/auxo-brand-spec.json`. No edite a mano los archivos generados. Documentación: `docs/07-sistema-diseno.md` en el repo del backend.

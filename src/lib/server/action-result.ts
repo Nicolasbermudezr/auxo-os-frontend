@@ -12,6 +12,17 @@ import { ApiError } from "./api";
  */
 export type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string; conflict?: boolean };
 
+/**
+ * Solo los errores 4xx traen un `detail` escrito por el api para la persona (validación, conflicto, reglas);
+ * en 5xx o sin estado claro nunca se reenvía texto del api: podría exponer detalles internos.
+ */
+function userMessage(error: ApiError): string {
+  const { status, detail } = error.problem;
+  const known = ERROR_MESSAGES[error.slug];
+  if (status >= 400 && status < 500 && detail) return detail;
+  return known ?? (status >= 500 ? "Error del servidor. Inténtalo de nuevo en unos minutos." : "No se pudo completar la acción.");
+}
+
 /** Ejecuta la llamada al api y convierte su rechazo en un `Result` con el mensaje para la persona. */
 export async function callApi<T>(run: () => Promise<T>): Promise<Result<T>> {
   try {
@@ -20,7 +31,7 @@ export async function callApi<T>(run: () => Promise<T>): Promise<Result<T>> {
     if (error instanceof ApiError) {
       return {
         ok: false,
-        error: error.problem.detail ?? ERROR_MESSAGES[error.slug] ?? "No se pudo completar la acción.",
+        error: userMessage(error),
         ...(error.problem.status === 412 ? { conflict: true } : {}),
       };
     }
